@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+
+  # ─── Laravel Product Service ────────────────────────────────────────
+  product-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: product_service
+    restart: unless-stopped
+    ports:
+      - "8002:80"
+    env_file:
+      - .env
+    depends_on:
+      product-db:
+        condition: service_healthy
+    networks:
+      - product-network
+
+  # ─── PostgreSQL Product Service ─────────────────────────────────────
+  product-db:
+    image: postgres:15-alpine
+    container_name: product_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: product_service_db
+      POSTGRES_USER: product_service_user
+      POSTGRES_PASSWORD: secret123
+    ports:
+      - "5433:5432"
+    volumes:
+      - product_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U product_service_user -d product_service_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - product-network
+
+volumes:
+  product_db_data:
+
+networks:
+  product-network:
+    driver: bridge

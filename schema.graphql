@@ -1,0 +1,97 @@
+"A datetime string with format `Y-m-d H:i:s`, e.g. `2018-05-23 13:43:32`."
+scalar DateTime @scalar(class: "Nuwave\\Lighthouse\\Schema\\Types\\Scalars\\DateTime")
+
+"Indicates what fields are available at the top level of a query operation."
+type Query {
+    "Ambil semua produk"
+    products(
+        name: String @where(operator: "like")
+        category_id: ID @eq
+    ): [Product!]! @paginate(defaultCount: 10)
+
+    "Ambil produk by ID"
+    product(id: ID! @eq): Product @find
+
+    "Ambil semua kategori"
+    categories: [Category!]! @all
+
+    "Ambil kategori by ID"
+    category(id: ID! @eq): Category @find
+
+    "Cek stok produk"
+    checkStock(product_id: ID!): StockInfo @field(resolver: "App\\GraphQL\\Queries\\CheckStockQuery")
+}
+
+"Mutation untuk create/update/delete data"
+type Mutation {
+    "Buat produk baru"
+    createProduct(
+        name: String! @rules(apply: ["required", "string", "max:255"])
+        description: String
+        price: Float! @rules(apply: ["required", "numeric", "min:0"])
+        stock: Int! @rules(apply: ["required", "integer", "min:0"])
+        category_id: ID! @rules(apply: ["required", "exists:categories,id"])
+    ): Product @create
+
+    "Update produk"
+    updateProduct(
+        id: ID!
+        name: String @rules(apply: ["string", "max:255"])
+        description: String
+        price: Float @rules(apply: ["numeric", "min:0"])
+        category_id: ID @rules(apply: ["exists:categories,id"])
+    ): Product @update
+
+    "Hapus produk"
+    deleteProduct(id: ID!): Product @field(resolver: "App\\GraphQL\\Mutations\\DeleteProductMutation")
+
+    "Buat kategori baru"
+    createCategory(
+        name: String! @rules(apply: ["required", "string", "max:255"])
+        description: String
+    ): Category @create
+
+    "Kurangi stok (dipanggil saat order)"
+    decrementStock(
+        product_id: ID!
+        quantity: Int!
+    ): StockInfo @field(resolver: "App\\GraphQL\\Mutations\\DecrementStockMutation")
+
+    "Tambah stok (dipanggil saat order cancel)"
+    incrementStock(
+        product_id: ID!
+        quantity: Int!
+    ): StockInfo @field(resolver: "App\\GraphQL\\Mutations\\IncrementStockMutation")
+}
+
+"Produk di toko"
+type Product {
+    id: ID!
+    name: String!
+    description: String
+    price: Float!
+    stock: Int!
+    is_active: Boolean!
+    category: Category @belongsTo
+    created_at: DateTime!
+    updated_at: DateTime!
+}
+
+"Kategori produk"
+type Category {
+    id: ID!
+    name: String!
+    description: String
+    products: [Product!]! @hasMany
+    created_at: DateTime!
+    updated_at: DateTime!
+}
+
+"Info stok produk"
+type StockInfo {
+    product_id: ID!
+    product_name: String!
+    current_stock: Int!
+    success: Boolean!
+    message: String
+}

@@ -1,0 +1,172 @@
+{
+  "info": {
+    "name": "Product Service — GraphQL API",
+    "description": "Laptop 2 | Base URL: http://192.168.1.90:8002/graphql",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://192.168.1.90:8002/graphql" },
+    { "key": "category_id", "value": "1" },
+    { "key": "product_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "http://192.168.1.90:8002/api/health",
+            "description": "Cek status service"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Category",
+      "item": [
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation { createCategory(name: \\\"Elektronik\\\", description: \\\"Produk elektronik\\\") { id name description created_at } }\"\n}"
+            },
+            "description": "Buat kategori baru"
+          }
+        },
+        {
+          "name": "Get All Categories",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{ categories { id name description } }\"\n}"
+            },
+            "description": "Ambil semua kategori"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Product",
+      "item": [
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation { createProduct(name: \\\"Laptop Asus\\\", description: \\\"Laptop gaming 16GB RAM\\\", price: 15000000, stock: 10, category_id: 1) { id name price stock is_active category { name } } }\"\n}"
+            },
+            "description": "Buat produk baru"
+          }
+        },
+        {
+          "name": "Get All Products",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{ products(first: 10) { data { id name price stock is_active category { id name } created_at } paginatorInfo { total currentPage lastPage } } }\"\n}"
+            },
+            "description": "Ambil semua produk dengan pagination"
+          }
+        },
+        {
+          "name": "Get Product by ID",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{ product(id: 1) { id name description price stock is_active category { id name } created_at updated_at } }\"\n}"
+            },
+            "description": "Ambil produk by ID"
+          }
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation { updateProduct(id: 1, name: \\\"Laptop Asus ROG\\\", price: 18000000) { id name price stock updated_at } }\"\n}"
+            },
+            "description": "Update produk"
+          }
+        },
+        {
+          "name": "Delete Product",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation { deleteProduct(id: 1) { id name } }\"\n}"
+            },
+            "description": "Hapus produk (soft delete)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stock",
+      "item": [
+        {
+          "name": "Check Stock",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{ checkStock(product_id: 1) { product_id product_name current_stock success message } }\"\n}"
+            },
+            "description": "Cek stok produk — dipanggil oleh Order Service"
+          }
+        },
+        {
+          "name": "Decrement Stock",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation { decrementStock(product_id: 1, quantity: 2) { product_id product_name current_stock success message } }\"\n}"
+            },
+            "description": "Kurangi stok — dipanggil saat order dibuat"
+          }
+        },
+        {
+          "name": "Increment Stock",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation { incrementStock(product_id: 1, quantity: 2) { product_id product_name current_stock success message } }\"\n}"
+            },
+            "description": "Tambah stok — dipanggil saat order dibatalkan"
+          }
+        }
+      ]
+    }
+  ]
+}
